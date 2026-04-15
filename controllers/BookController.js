@@ -57,8 +57,36 @@ const getBookHandler = async(req,res) => {
     })
 }
 
+const searchBookHandler = async(req,res) => {
+    const {query : searchQuery} = req.query;
+    
+    const books = await Book.find({
+        title : {$regex : searchQuery , $options : "i"}
+    }).populate("Author").populate("Genre")
+    .lean();
+
+    const baseInfo = {
+        book_id : book._id,
+        title : book.title , 
+        author : book.Author.map(a => a.name), 
+        genre : book.Genre.map(g => g.genre) ,
+        publishedOn : book.publishedOn
+    }
+
+    const adminInfo = {
+        ...baseInfo ,
+        totalCopies : book.totalCopies ,
+        availableCopies : book.availableCopies
+    }
+    
+    res.status(200).json({message : "Search results",
+         book : req.user.role == "admin" ? adminInfo : baseInfo})
+
+}
+
 
 export {
     getBookHandler , 
-    getAllBooksHandler
+    getAllBooksHandler,
+    searchBookHandler
 }

@@ -26,7 +26,7 @@ const borrowBookHandler = async(req,res) => {
    const newBorrow = await Borrow.create({
         book_id : book._id , 
         user_id : req.user._id,
-        due_by : new Date(Date.now() + 1000 * 60 * 10 )  
+        due_by : new Date(Date.now() + 1000 * 60 * 60 * 24 * 14 )  
     })
 
     res.status(200).json({
@@ -101,19 +101,6 @@ const getActiveBorrowHistory = async(req,res) => {
 }
 
 
-const searchBookHandler = async(req,res) => {
-    const {query : searchQuery} = req.query;
-    console.log(searchQuery);
-    const books = await Book.find({
-        title : {$regex : searchQuery , $options : "i"}
-    }).populate("Author").populate("Genre")
-    .lean();
-    
-    res.status(200).json({message : "Search results", books})
-
-}
-
-
 const getFineHandler = async(req,res) => {
      const books = await Borrow.find({user_id : new mongoose.Types.ObjectId(req.user._id)})
      .populate("book_id" , "title")
@@ -138,6 +125,5 @@ export {
     returnBookHandler ,
     getAllBorrowsHandler , 
     getActiveBorrowHistory ,
-    getFineHandler ,
-    searchBookHandler
+    getFineHandler 
 }
