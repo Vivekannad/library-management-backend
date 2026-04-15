@@ -166,6 +166,5 @@ Allow members to rate and review books they have borrowed, with admin moderation
 
 ---
 
-## License
-
-MIT
+## Developed By
+Vivek Anand
